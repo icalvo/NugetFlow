@@ -85,29 +85,29 @@ Illegal transitions fail (CI) or are omitted from the interactive menu.
 stateDiagram-v2
   direction LR
 
-  state "Release\nX.Y.Z" as Rel
-  state "Patch prerelease\nX.Y.Z-labelN" as PatchPre
-  state "Minor prerelease\nX.Y.0-labelN" as MinorPre
-  state "Major prerelease\nX.0.0-labelN" as MajorPre
+  state "Release (X.Y.Z)" as Rel
+  state "Patch prerelease (X.Y.Z-labelN)" as PatchPre
+  state "Minor prerelease (X.Y.0-labelN)" as MinorPre
+  state "Major prerelease (X.0.0-labelN)" as MajorPre
 
   [*] --> Rel: 0.0.0 or latest stable
 
-  Rel --> PatchPre: patch-prerelease\n→ X.Y.(Z+1)-label01
-  Rel --> Rel: patch\n→ X.Y.(Z+1)
-  Rel --> MinorPre: minor-prerelease\n→ X.(Y+1).0-label01
-  Rel --> MajorPre: major-prerelease\n→ (X+1).0.0-label01
+  Rel --> PatchPre: patch-prerelease to X.Y.(Z+1)-label01
+  Rel --> Rel: patch to X.Y.(Z+1)
+  Rel --> MinorPre: minor-prerelease to X.(Y+1).0-label01
+  Rel --> MajorPre: major-prerelease to (X+1).0.0-label01
 
-  PatchPre --> PatchPre: prerelease\n→ N+1
-  PatchPre --> MinorPre: minor\n→ X.(Y+1).0-label01
-  PatchPre --> MajorPre: major\n→ (X+1).0.0-label01
-  PatchPre --> Rel: release\n→ X.Y.Z
+  PatchPre --> PatchPre: prerelease increments N
+  PatchPre --> MinorPre: minor to X.(Y+1).0-label01
+  PatchPre --> MajorPre: major to (X+1).0.0-label01
+  PatchPre --> Rel: release to X.Y.Z
 
-  MinorPre --> MinorPre: prerelease\n→ N+1
-  MinorPre --> MajorPre: major\n→ (X+1).0.0-label01
-  MinorPre --> Rel: release\n→ X.Y.0
+  MinorPre --> MinorPre: prerelease increments N
+  MinorPre --> MajorPre: major to (X+1).0.0-label01
+  MinorPre --> Rel: release to X.Y.0
 
-  MajorPre --> MajorPre: prerelease\n→ N+1
-  MajorPre --> Rel: release\n→ X.0.0
+  MajorPre --> MajorPre: prerelease increments N
+  MajorPre --> Rel: release to X.0.0
 ```
 
 ### Example path
