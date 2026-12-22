@@ -296,6 +296,14 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     }
 
     Console.WriteLine();
+    Console.WriteLine("Updating local main from origin/main...");
+    var updateMainExit = await UpdateLocalMainFromOriginAsync().ConfigureAwait(false);
+    if (updateMainExit != 0)
+    {
+        return updateMainExit;
+    }
+
+    Console.WriteLine();
     Console.WriteLine($"Waiting for {options.PackageId} {version} to be indexed on nuget.org...");
     using var http = CreateHttpClient();
     if (!await NuGetVersionClient.WaitUntilAvailableAsync(
@@ -320,6 +328,65 @@ static async Task<PackageVersion> ResolveCurrentAsync(NugetFlowOptions options)
 {
     using var http = CreateHttpClient();
     return await VersionCalculator.ResolveCurrentVersionAsync(options, http).ConfigureAwait(false);
+}
+
+static async Task<int> UpdateLocalMainFromOriginAsync()
+{
+    const string branch = "main";
+    const string remoteBranch = "origin/main";
+
+    var (fetchExit, _) = await ProcessRunner
+        .RunCaptureAsync("git", ["fetch", "origin", branch])
+        .ConfigureAwait(false);
+    if (fetchExit != 0)
+    {
+        await Console.Error.WriteLineAsync(
+                $"git fetch origin {branch} failed (exit {fetchExit}).")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var (branchExit, currentBranchStdout) = await ProcessRunner
+        .RunCaptureAsync("git", ["branch", "--show-current"])
+        .ConfigureAwait(false);
+    if (branchExit != 0)
+    {
+        await Console.Error.WriteLineAsync("Could not determine the current git branch.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var currentBranch = currentBranchStdout.Trim();
+    if (currentBranch.Equals(branch, StringComparison.Ordinal))
+    {
+        var (mergeExit, mergeStdout) = await ProcessRunner
+            .RunCaptureAsync("git", ["merge", "--ff-only", remoteBranch])
+            .ConfigureAwait(false);
+        if (mergeExit != 0)
+        {
+            await Console.Error.WriteLineAsync(
+                    $"Could not fast-forward '{branch}' to '{remoteBranch}'.{Environment.NewLine}{mergeStdout.Trim()}")
+                .ConfigureAwait(false);
+            return 1;
+        }
+
+        Console.WriteLine($"Fast-forwarded checked-out '{branch}' to '{remoteBranch}'.");
+        return 0;
+    }
+
+    var (forceExit, forceStdout) = await ProcessRunner
+        .RunCaptureAsync("git", ["branch", "-f", branch, remoteBranch])
+        .ConfigureAwait(false);
+    if (forceExit != 0)
+    {
+        await Console.Error.WriteLineAsync(
+                $"Could not update local '{branch}' to '{remoteBranch}'.{Environment.NewLine}{forceStdout.Trim()}")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    Console.WriteLine($"Updated local '{branch}' to '{remoteBranch}' (current branch: '{currentBranch}').");
+    return 0;
 }
 
 /// <summary>

@@ -238,7 +238,8 @@ Then shows current version and Unreleased state, lists **allowed** operations, a
 
 1. `gh workflow run <workflowFile> -f operation=…`  
 2. Watches the run  
-3. Polls nuget.org until the package version is indexed  
+3. On success, updates local `main` to match `origin/main` (fast-forward if you are on `main`; otherwise moves the local `main` ref)  
+4. Polls nuget.org until the package version is indexed  
 
 ### CI verbs
 

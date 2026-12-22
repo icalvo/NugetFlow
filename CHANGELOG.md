@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- After a successful interactive publish workflow, updates local `main` to `origin/main` (fast-forward if checked out; otherwise moves the local `main` ref).
+
 ## [0.1.0-beta01] - 2026-12-22
 
 ### Added
