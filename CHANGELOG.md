@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-beta01] - 2026-12-22
+
 ### Added
 
 - Interactive `nugetflow` refuses to publish when local `main` is ahead of `origin/main`, or when `main` is checked out with uncommitted changes.
