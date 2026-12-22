@@ -66,7 +66,7 @@ Interactive mode hides `release` when Unreleased has bullets, and hides everythi
 
 ## SemVer operations (state machine)
 
-Default operation names (overridable in config under `operations`):
+Fixed operation names (not configurable — workflows, Action inputs, and docs share the same vocabulary):
 
 | Operation | Meaning |
 | --- | --- |
@@ -74,7 +74,7 @@ Default operation names (overridable in config under `operations`):
 | `patch` | From a **release**: ship next patch stable immediately |
 | `minor-prerelease` | From a **release**: start next minor as `-label01` |
 | `major-prerelease` | From a **release**: start next major as `-label01` |
-| `prerelease` | Increment prerelease number (`IncrementPrerelease`; name defaults to `prerelease`) |
+| `prerelease` | Increment the numbered prerelease (`N` → `N+1`) |
 | `minor` | From a **patch** prerelease line: jump to next **minor** prerelease `-label01` |
 | `major` | From a patch/minor prerelease line: jump to next **major** prerelease `-label01` |
 | `release` | Drop the prerelease label → stable `X.Y.Z` |
@@ -203,7 +203,6 @@ Placed in the working directory (repo root). CLI flags override file values.
 | `changelogCategories` | Merge order when consolidating betas |
 | `gitTagPrefix` | Tag prefix (default `v`) |
 | `nuGetFlatContainerBase` | Flat-container API base |
-| `operations` | Optional rename of operation strings |
 
 Example flag override:
 

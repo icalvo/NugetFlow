@@ -17,8 +17,6 @@ public sealed class NugetFlowOptions
     /// <summary>Minimum digit width for the prerelease number (e.g. 2 → beta01).</summary>
     public int PrereleaseNumberMinDigits { get; init; } = 2;
 
-    public required SemVerOperationNames Operations { get; init; }
-
     public required string NuGetFlatContainerBase { get; init; }
 
     public required string WorkflowFile { get; init; }

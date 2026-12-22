@@ -45,7 +45,4 @@ public sealed class NugetFlowConfigDocument
 
     [JsonPropertyName("gitTagPrefix")]
     public string? GitTagPrefix { get; init; }
-
-    [JsonPropertyName("operations")]
-    public SemVerOperationNamesDocument? Operations { get; init; }
 }

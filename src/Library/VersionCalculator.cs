@@ -19,47 +19,46 @@ public static class VersionCalculator
         next = default;
         error = null;
 
-        var ops = options.Operations;
         if (string.IsNullOrWhiteSpace(operation) ||
-            !ops.All.Contains(operation, StringComparer.Ordinal))
+            !SemVerOperations.All.Contains(operation, StringComparer.Ordinal))
         {
             error = string.Create(
                 CultureInfo.InvariantCulture,
-                $"Unknown operation '{operation}'. Expected one of: {string.Join(", ", ops.All)}.");
+                $"Unknown operation '{operation}'. Expected one of: {string.Join(", ", SemVerOperations.All)}.");
             return false;
         }
 
         var kind = current.Kind;
         PackageVersion? result = (kind, operation, current.PrereleaseNumber) switch
         {
-            (VersionKind.Release, var op, _) when op == ops.PatchPrerelease =>
+            (VersionKind.Release, SemVerOperations.PatchPrerelease, _) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch + 1, 1),
-            (VersionKind.Release, var op, _) when op == ops.Patch =>
+            (VersionKind.Release, SemVerOperations.Patch, _) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch + 1, PrereleaseNumber: null),
-            (VersionKind.Release, var op, _) when op == ops.MinorPrerelease =>
+            (VersionKind.Release, SemVerOperations.MinorPrerelease, _) =>
                 new PackageVersion(current.Major, current.Minor + 1, 0, 1),
-            (VersionKind.Release, var op, _) when op == ops.MajorPrerelease =>
+            (VersionKind.Release, SemVerOperations.MajorPrerelease, _) =>
                 new PackageVersion(current.Major + 1, 0, 0, 1),
 
-            (VersionKind.PatchPrerelease, var op, { } n) when op == ops.IncrementPrerelease =>
+            (VersionKind.PatchPrerelease, SemVerOperations.Prerelease, { } n) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch, n + 1),
-            (VersionKind.PatchPrerelease, var op, _) when op == ops.Minor =>
+            (VersionKind.PatchPrerelease, SemVerOperations.Minor, _) =>
                 new PackageVersion(current.Major, current.Minor + 1, 0, 1),
-            (VersionKind.PatchPrerelease, var op, _) when op == ops.Major =>
+            (VersionKind.PatchPrerelease, SemVerOperations.Major, _) =>
                 new PackageVersion(current.Major + 1, 0, 0, 1),
-            (VersionKind.PatchPrerelease, var op, _) when op == ops.Release =>
+            (VersionKind.PatchPrerelease, SemVerOperations.Release, _) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch, PrereleaseNumber: null),
 
-            (VersionKind.MinorPrerelease, var op, { } n) when op == ops.IncrementPrerelease =>
+            (VersionKind.MinorPrerelease, SemVerOperations.Prerelease, { } n) =>
                 new PackageVersion(current.Major, current.Minor, 0, n + 1),
-            (VersionKind.MinorPrerelease, var op, _) when op == ops.Major =>
+            (VersionKind.MinorPrerelease, SemVerOperations.Major, _) =>
                 new PackageVersion(current.Major + 1, 0, 0, 1),
-            (VersionKind.MinorPrerelease, var op, _) when op == ops.Release =>
+            (VersionKind.MinorPrerelease, SemVerOperations.Release, _) =>
                 new PackageVersion(current.Major, current.Minor, 0, PrereleaseNumber: null),
 
-            (VersionKind.MajorPrerelease, var op, { } n) when op == ops.IncrementPrerelease =>
+            (VersionKind.MajorPrerelease, SemVerOperations.Prerelease, { } n) =>
                 new PackageVersion(current.Major, 0, 0, n + 1),
-            (VersionKind.MajorPrerelease, var op, _) when op == ops.Release =>
+            (VersionKind.MajorPrerelease, SemVerOperations.Release, _) =>
                 new PackageVersion(current.Major, 0, 0, PrereleaseNumber: null),
 
             _ => null,

@@ -75,26 +75,6 @@ public static class NugetFlowOptionsLoader
             return defaultValue;
         }
 
-        var defaults = SemVerOperationNames.CreateDefault();
-        var opsDoc = document.Operations;
-        var operations = new SemVerOperationNames
-        {
-            PatchPrerelease = Optional("operations.patchPrerelease", opsDoc?.PatchPrerelease, defaults.PatchPrerelease)
-                ?? defaults.PatchPrerelease,
-            Patch = Optional("operations.patch", opsDoc?.Patch, defaults.Patch) ?? defaults.Patch,
-            MinorPrerelease = Optional("operations.minorPrerelease", opsDoc?.MinorPrerelease, defaults.MinorPrerelease)
-                ?? defaults.MinorPrerelease,
-            MajorPrerelease = Optional("operations.majorPrerelease", opsDoc?.MajorPrerelease, defaults.MajorPrerelease)
-                ?? defaults.MajorPrerelease,
-            IncrementPrerelease = Optional(
-                "operations.incrementPrerelease",
-                opsDoc?.IncrementPrerelease,
-                defaults.IncrementPrerelease) ?? defaults.IncrementPrerelease,
-            Minor = Optional("operations.minor", opsDoc?.Minor, defaults.Minor) ?? defaults.Minor,
-            Major = Optional("operations.major", opsDoc?.Major, defaults.Major) ?? defaults.Major,
-            Release = Optional("operations.release", opsDoc?.Release, defaults.Release) ?? defaults.Release,
-        };
-
         var minDigitsText = Optional(
             "prereleaseNumberMinDigits",
             document.PrereleaseNumberMinDigits?.ToString(CultureInfo.InvariantCulture),
@@ -134,7 +114,6 @@ public static class NugetFlowOptionsLoader
             CsprojPath = Require("csprojPath", document.CsprojPath),
             PrereleaseLabel = Require("prereleaseLabel", document.PrereleaseLabel, "beta"),
             PrereleaseNumberMinDigits = minDigits,
-            Operations = operations,
             NuGetFlatContainerBase = Require(
                 "nuGetFlatContainerBase",
                 document.NuGetFlatContainerBase,
@@ -243,27 +222,11 @@ public static class NugetFlowOptionsLoader
 
     private static string ToCamelCaseKey(string kebab)
     {
-        // package-id -> packageId; operations-patch-prerelease -> operations.patchPrerelease (first segment dotted)
+        // package-id -> packageId
         var parts = kebab.Split('-', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0)
         {
             return kebab;
-        }
-
-        // Known nested operations.* flags: --operations-patch-prerelease
-        if (parts[0].Equals("operations", StringComparison.OrdinalIgnoreCase) && parts.Length > 1)
-        {
-            var rest = new StringBuilder(parts[1]);
-            for (var p = 2; p < parts.Length; p++)
-            {
-                rest.Append(char.ToUpperInvariant(parts[p][0]));
-                if (parts[p].Length > 1)
-                {
-                    rest.Append(parts[p].AsSpan(1));
-                }
-            }
-
-            return "operations." + rest;
         }
 
         var sb = new StringBuilder(parts[0]);

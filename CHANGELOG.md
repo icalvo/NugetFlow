@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- SemVer operation names (`patch-prerelease`, `prerelease`, `release`, …) are fixed constants; they are no longer overridable via `.nugetflow.json` or CLI flags.
+
 ## [0.0.1-beta01] - 2026-12-22
 
 ### Added

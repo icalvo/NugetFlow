@@ -178,9 +178,9 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
         AnsiConsole.MarkupLine("CHANGELOG [bold]Unreleased[/]: [yellow]empty[/]");
     }
 
-    var releaseOp = options.Operations.Release;
+    var releaseOp = SemVerOperations.Release;
     var choices = new List<OperationChoice>();
-    foreach (var operation in options.Operations.All)
+    foreach (var operation in SemVerOperations.All)
     {
         if (unreleasedHasBullets)
         {
@@ -205,7 +205,7 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
         if (!unreleasedHasBullets)
         {
             await Console.Error.WriteLineAsync(
-                $"No publish operations available: Unreleased is empty (only '{releaseOp}' is allowed), " +
+                $"No publish operations available: CHANGELOG Unreleased section is empty (only '{releaseOp}' is allowed), " +
                 $"but '{releaseOp}' is not valid for current version {options.FormatVersion(current)}. " +
                 "Add changelog bullets under Unreleased, then publish a prerelease or other non-release operation.")
                 .ConfigureAwait(false);
