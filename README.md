@@ -280,7 +280,7 @@ dotnet tool exec Ic.NugetFlow
 
 Before prompting, refuses to continue if local `main` has commits not on `origin/main` (after `git fetch`), or if you are on `main` with a dirty working tree.
 
-Then shows current version and Unreleased state, lists **allowed** operations, and:
+Then shows current version and Unreleased state, lists **allowed** operations (Esc cancels), and:
 
 1. `gh workflow run <workflowFile> -f operation=…`  
 2. Watches the run  

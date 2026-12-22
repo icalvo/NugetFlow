@@ -223,9 +223,16 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
 
     var selected = AnsiConsole.Prompt(
         new SelectionPrompt<OperationChoice>()
-            .Title("Select publish operation:")
+            .Title("Select publish operation (Esc to cancel):")
             .UseConverter(c => FormatOperationChoice(options, c, unreleasedHasBullets))
-            .AddChoices(choices));
+            .AddChoices(choices)
+            .AddCancelResult(OperationChoice.Cancelled));
+
+    if (ReferenceEquals(selected, OperationChoice.Cancelled))
+    {
+        Console.WriteLine("Cancelled.");
+        return 1;
+    }
 
     if (SemVerOperations.IsDirectStableBump(selected.Operation))
     {
@@ -617,11 +624,15 @@ static void PrintHelp()
         Interactive also filters by CHANGELOG Unreleased:
           empty → only release shown; non-empty → all version-valid ops
           (release with leftover Unreleased is red + confirm).
+        Press Esc at the operation list to cancel.
 
         Current version is SemVer max(NuGet latest, highest tagged version), or 0.0.0 if none.
         """);
 }
 
-sealed record OperationChoice(string Operation, PackageVersion NextVersion);
+sealed record OperationChoice(string Operation, PackageVersion NextVersion)
+{
+    public static OperationChoice Cancelled { get; } = new("__cancelled__", PackageVersion.Zero);
+}
 
 sealed record RunOutcome(string DisplayTitle, string Status, string Conclusion, string Url);
