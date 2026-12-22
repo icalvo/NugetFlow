@@ -283,7 +283,7 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
             version,
             http,
             timeout: TimeSpan.FromMinutes(20),
-            pollInterval: TimeSpan.FromSeconds(15),
+            pollInterval: TimeSpan.FromSeconds(30),
             log: Console.WriteLine).ConfigureAwait(false))
     {
         await Console.Error.WriteLineAsync(
