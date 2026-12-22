@@ -1,0 +1,15 @@
+---
+description: Repo-specific C# conventions beyond what Roslyn errors already enforce
+globs: "**/*.{cs,csproj,props,editorconfig}"
+alwaysApply: false
+---
+
+# C# conventions (analyzers are errors)
+
+Build already fails on CA/IDE issues (`TreatWarningsAsErrors`, `AnalysisMode=All`). Do not silence analyzers or widen suppressions to get green.
+
+## Prefer these patterns
+
+- This library is mostly synchronous console I/O; if you introduce async APIs, use `ConfigureAwait(false)` unless a caller sync-context is intentionally required
+- Prefer flow-analysis-friendly null handling (see no-null-forgiving rule)
+- Keep one top-level class/interface/enum per file (SA1402); records may share a file when tightly coupled

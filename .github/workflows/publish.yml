@@ -1,0 +1,89 @@
+name: Publish to NuGet
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'SemVer publish operation (must be valid for the current latest)'
+        required: true
+        type: choice
+        options:
+          - patch-prerelease
+          - patch
+          - minor-prerelease
+          - major-prerelease
+          - beta
+          - minor
+          - major
+          - release
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(dotnet run --file Publish.cs -- "${{ inputs.operation }}")"
+          if [[ -z "$VERSION" ]]; then
+            echo "Publish.cs produced an empty version" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing Ic.NugetFlow $VERSION (operation=${{ inputs.operation }})"
+
+      - name: Cut CHANGELOG
+        shell: bash
+        run: dotnet run --file CutChangelog.cs -- "${{ steps.version.outputs.version }}"
+
+      - name: Set csproj Version
+        shell: bash
+        run: dotnet run --file SetCsprojVersion.cs -- "${{ steps.version.outputs.version }}"
+
+      - name: Pack
+        run: >
+          dotnet pack src/NugetFlow.csproj
+          -c Release
+          -p:Version=${{ steps.version.outputs.version }}
+          -o artifacts
+
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish NuGet
+        run: >
+          dotnet nuget push artifacts/*.nupkg
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+      - name: Commit CHANGELOG, csproj, and tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md src/NugetFlow.csproj
+          git commit -m "Release ${VERSION}"
+          git tag "v${VERSION}"
+          git push
+          git push origin "v${VERSION}"

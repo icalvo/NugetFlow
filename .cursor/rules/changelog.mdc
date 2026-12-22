@@ -1,0 +1,23 @@
+---
+description: Keep a Changelog Unreleased hygiene for this NuGet library
+alwaysApply: true
+---
+
+# Changelog
+
+Canonical file: `CHANGELOG.md`. Package publish is `.github/workflows/publish.yml` (`workflow_dispatch` with a required SemVer **operation** choice).
+
+**Consumers** (who the changelog is for):
+
+- Developers who install `Ic.NugetFlow` in a project
+- Developers who implement extensions (custom commands, key maps, status types, etc.)
+
+**Not consumers:** repo maintainers and release tooling. Do **not** changelog `Publish.cs`, `CutChangelog.cs`, `SetCsprojVersion.cs`, publish/CI workflow mechanics, agent rules, hooks, or other repo-only scripts.
+
+1. While working, update bullets under `## [Unreleased]` **only when the change affects consumers** (library behavior, public API / extension surface, package identity/TFMs/contents they depend on, README or other docs consumers read, config/compatibility). Skip internal refactors, renames with no consumer impact, test-only work, maintainer tooling, agent rules, and other non-consumer-visible edits.
+2. **Unreleased is relative to the latest versioned release**, not a diary of every edit in the working tree:
+   - Describe the net consumer-facing delta vs that release. Prefer one clear bullet per feature/behavior.
+   - If you add something and later refine it before release, **edit the existing Unreleased bullet** so it describes the final behavior. Do **not** append a separate Fixed/Changed for that refinement.
+   - Use **Fixed** / **Changed** only for issues or behavior that already shipped in the latest versioned release (or when merging Unreleased bullets would be misleading).
+   - Drop or rewrite bullets that no longer apply after a redesign in the same Unreleased cycle.
+3. To publish: for prereleases/patches that cut `Unreleased`, keep it filled with real bullets; for a `release` op (promote `X.Y.Z-betaNN` → `X.Y.Z`), `Unreleased` must be empty — `CutChangelog.cs` consolidates all `X.Y.Z-beta*` sections into `X.Y.Z` and fails if Unreleased still has bullets (publish a new beta first, then release). Tell the user to run `dotnet run --file Publish.cs` (interactive) or dispatch **Publish to NuGet** with an allowed operation. Agents must **not** cut the changelog, invent a free-form version, or commit/push (see no-git-commit-push rule).
