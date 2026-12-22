@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Interactive git checks and post-publish sync use the repository default branch (`origin/HEAD`) instead of hard-coded `main`.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

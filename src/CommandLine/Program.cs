@@ -323,11 +323,10 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     }
 
     Console.WriteLine();
-    Console.WriteLine("Updating local main from origin/main...");
-    var updateMainExit = await UpdateLocalMainFromOriginAsync().ConfigureAwait(false);
-    if (updateMainExit != 0)
+    var updateDefaultExit = await UpdateLocalDefaultBranchFromOriginAsync().ConfigureAwait(false);
+    if (updateDefaultExit != 0)
     {
-        return updateMainExit;
+        return updateDefaultExit;
     }
 
     Console.WriteLine();
@@ -373,10 +372,66 @@ static async Task<PackageVersion> ResolveCurrentAsync(NugetFlowOptions options)
     return await VersionCalculator.ResolveCurrentVersionAsync(options, http).ConfigureAwait(false);
 }
 
-static async Task<int> UpdateLocalMainFromOriginAsync()
+/// <summary>
+/// Resolves the repo default branch from <c>origin/HEAD</c> (runs <c>git remote set-head origin --auto</c> if needed).
+/// </summary>
+static async Task<(int ExitCode, string Branch)> ResolveDefaultBranchAsync()
 {
-    const string branch = "main";
-    const string remoteBranch = "origin/main";
+    var (exit, stdout) = await ProcessRunner
+        .RunCaptureAsync("git", ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
+        .ConfigureAwait(false);
+
+    if (exit != 0)
+    {
+        var (setHeadExit, setHeadStdout) = await ProcessRunner
+            .RunCaptureAsync("git", ["remote", "set-head", "origin", "--auto"])
+            .ConfigureAwait(false);
+        if (setHeadExit != 0)
+        {
+            await Console.Error.WriteLineAsync(
+                    "Could not determine the repository default branch from origin. " +
+                    $"git remote set-head origin --auto failed.{Environment.NewLine}{setHeadStdout.Trim()}")
+                .ConfigureAwait(false);
+            return (1, string.Empty);
+        }
+
+        (exit, stdout) = await ProcessRunner
+            .RunCaptureAsync("git", ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
+            .ConfigureAwait(false);
+    }
+
+    if (exit != 0)
+    {
+        await Console.Error.WriteLineAsync(
+                "Could not read refs/remotes/origin/HEAD after resolving the default branch.")
+            .ConfigureAwait(false);
+        return (1, string.Empty);
+    }
+
+    var remoteRef = stdout.Trim();
+    const string originPrefix = "origin/";
+    if (!remoteRef.StartsWith(originPrefix, StringComparison.Ordinal) ||
+        remoteRef.Length <= originPrefix.Length)
+    {
+        await Console.Error.WriteLineAsync(
+                $"Unexpected origin/HEAD value '{remoteRef}' (expected origin/<branch>).")
+            .ConfigureAwait(false);
+        return (1, string.Empty);
+    }
+
+    return (0, remoteRef[originPrefix.Length..]);
+}
+
+static async Task<int> UpdateLocalDefaultBranchFromOriginAsync()
+{
+    var (resolveExit, branch) = await ResolveDefaultBranchAsync().ConfigureAwait(false);
+    if (resolveExit != 0)
+    {
+        return resolveExit;
+    }
+
+    var remoteBranch = "origin/" + branch;
+    Console.WriteLine($"Updating local '{branch}' from '{remoteBranch}'...");
 
     var (fetchExit, _) = await ProcessRunner
         .RunCaptureAsync("git", ["fetch", "origin", branch])
@@ -433,13 +488,18 @@ static async Task<int> UpdateLocalMainFromOriginAsync()
 }
 
 /// <summary>
-/// Interactive publish requires local <c>main</c> fully pushed to <c>origin/main</c>,
-/// and a clean working tree when <c>main</c> is checked out.
+/// Interactive publish requires the local default branch fully pushed to <c>origin/&lt;default&gt;</c>,
+/// and a clean working tree when that branch is checked out.
 /// </summary>
 static async Task<int> EnsureGitReadyForInteractivePublishAsync()
 {
-    const string branch = "main";
-    const string remoteBranch = "origin/main";
+    var (resolveExit, branch) = await ResolveDefaultBranchAsync().ConfigureAwait(false);
+    if (resolveExit != 0)
+    {
+        return resolveExit;
+    }
+
+    var remoteBranch = "origin/" + branch;
 
     var fetchExit = await ProcessRunner
         .RunCaptureAsync("git", ["fetch", "origin", branch])
@@ -453,10 +513,10 @@ static async Task<int> EnsureGitReadyForInteractivePublishAsync()
         return 1;
     }
 
-    var (mainExit, _) = await ProcessRunner
+    var (localExit, _) = await ProcessRunner
         .RunCaptureAsync("git", ["rev-parse", "--verify", branch])
         .ConfigureAwait(false);
-    if (mainExit != 0)
+    if (localExit != 0)
     {
         await Console.Error.WriteLineAsync($"Local branch '{branch}' not found.")
             .ConfigureAwait(false);

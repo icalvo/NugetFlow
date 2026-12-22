@@ -278,13 +278,13 @@ nugetflow
 dotnet tool exec Ic.NugetFlow
 ```
 
-Before prompting, refuses to continue if local `main` has commits not on `origin/main` (after `git fetch`), or if you are on `main` with a dirty working tree.
+Before prompting, refuses to continue if the repo’s **default branch** (from `origin/HEAD`) has local commits not on `origin/<default>` (after `git fetch`), or if that branch is checked out with a dirty working tree.
 
 Then shows current version and Unreleased state, lists **allowed** operations (Esc cancels), and:
 
 1. `gh workflow run <workflowFile> -f operation=…`  
 2. Watches the run  
-3. On success, updates local `main` to match `origin/main` (fast-forward if you are on `main`; otherwise moves the local `main` ref)  
+3. On success, updates the local default branch to match `origin/<default>` (fast-forward if checked out; otherwise moves the local ref)  
 4. Polls nuget.org until the package version is indexed  
 
 ### CI verbs
