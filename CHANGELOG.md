@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Interactive `nugetflow` refuses to publish when local `main` is ahead of `origin/main`, or when `main` is checked out with uncommitted changes.
+
 ### Changed
 
 - SemVer operation names (`patch-prerelease`, `prerelease`, `release`, …) are fixed constants; they are no longer overridable via `.nugetflow.json` or CLI flags.
+- Renamed cross-line bumps from `minor` / `major` to `promote-minor` / `promote-major`; interactive CLI shows descriptive labels (e.g. `Promote to minor prerelease [promote-minor] → …`).
 
 ## [0.0.1-beta01] - 2026-12-22
 

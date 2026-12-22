@@ -13,8 +13,8 @@ on:
           - minor-prerelease
           - major-prerelease
           - prerelease
-          - minor
-          - major
+          - promote-minor
+          - promote-major
           - release
 
 jobs:

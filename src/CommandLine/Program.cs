@@ -145,6 +145,12 @@ static int RunSetCsprojVersion(NugetFlowOptions options, string[] args)
 
 static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
 {
+    var gitReady = await EnsureGitReadyForInteractivePublishAsync().ConfigureAwait(false);
+    if (gitReady != 0)
+    {
+        return gitReady;
+    }
+
     PackageVersion current;
     try
     {
@@ -223,11 +229,13 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     var selected = AnsiConsole.Prompt(
         new SelectionPrompt<OperationChoice>()
             .Title("Select publish operation:")
-            .UseConverter(c => $"{c.Operation} → {options.FormatVersion(c.NextVersion)}")
+            .UseConverter(c => Markup.Escape(
+                $"{SemVerOperations.GetDisplayLabel(c.Operation)} → {options.FormatVersion(c.NextVersion)}"))
             .AddChoices(choices));
 
     var version = options.FormatVersion(selected.NextVersion);
-    AnsiConsole.MarkupLine($"Publishing [bold]{version}[/] via [bold]{selected.Operation}[/]...");
+    AnsiConsole.MarkupLine(
+        $"Publishing [bold]{Markup.Escape(version)}[/] via [bold]{Markup.Escape(SemVerOperations.GetDisplayLabel(selected.Operation))}[/]...");
 
     var previousRunId = await GetLatestRunIdAsync(options).ConfigureAwait(false);
     var triggerExit = await ProcessRunner.RunStreamingAsync(
@@ -300,6 +308,107 @@ static async Task<PackageVersion> ResolveCurrentAsync(NugetFlowOptions options)
 {
     using var http = CreateHttpClient();
     return await VersionCalculator.ResolveCurrentVersionAsync(options, http).ConfigureAwait(false);
+}
+
+/// <summary>
+/// Interactive publish requires local <c>main</c> fully pushed to <c>origin/main</c>,
+/// and a clean working tree when <c>main</c> is checked out.
+/// </summary>
+static async Task<int> EnsureGitReadyForInteractivePublishAsync()
+{
+    const string branch = "main";
+    const string remoteBranch = "origin/main";
+
+    var fetchExit = await ProcessRunner
+        .RunCaptureAsync("git", ["fetch", "origin", branch])
+        .ConfigureAwait(false);
+    if (fetchExit.ExitCode != 0)
+    {
+        await Console.Error.WriteLineAsync(
+                $"git fetch origin {branch} failed (exit {fetchExit.ExitCode}). " +
+                "Ensure this repo has a remote 'origin' and network access.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var (mainExit, _) = await ProcessRunner
+        .RunCaptureAsync("git", ["rev-parse", "--verify", branch])
+        .ConfigureAwait(false);
+    if (mainExit != 0)
+    {
+        await Console.Error.WriteLineAsync($"Local branch '{branch}' not found.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var (remoteExit, _) = await ProcessRunner
+        .RunCaptureAsync("git", ["rev-parse", "--verify", remoteBranch])
+        .ConfigureAwait(false);
+    if (remoteExit != 0)
+    {
+        await Console.Error.WriteLineAsync(
+                $"Remote branch '{remoteBranch}' not found after fetch.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var (aheadExit, aheadStdout) = await ProcessRunner
+        .RunCaptureAsync("git", ["rev-list", "--count", $"{remoteBranch}..{branch}"])
+        .ConfigureAwait(false);
+    if (aheadExit != 0 ||
+        !int.TryParse(aheadStdout.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var aheadCount))
+    {
+        await Console.Error.WriteLineAsync(
+                $"Could not compare '{branch}' to '{remoteBranch}'.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    if (aheadCount > 0)
+    {
+        await Console.Error.WriteLineAsync(
+                $"Local '{branch}' is ahead of '{remoteBranch}' by {aheadCount} commit(s). " +
+                "Push (or reset) those commits before interactive publish.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var (branchExit, currentBranchStdout) = await ProcessRunner
+        .RunCaptureAsync("git", ["branch", "--show-current"])
+        .ConfigureAwait(false);
+    if (branchExit != 0)
+    {
+        await Console.Error.WriteLineAsync("Could not determine the current git branch.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    var currentBranch = currentBranchStdout.Trim();
+    if (!currentBranch.Equals(branch, StringComparison.Ordinal))
+    {
+        return 0;
+    }
+
+    var (statusExit, statusStdout) = await ProcessRunner
+        .RunCaptureAsync("git", ["status", "--porcelain"])
+        .ConfigureAwait(false);
+    if (statusExit != 0)
+    {
+        await Console.Error.WriteLineAsync("git status failed.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    if (!string.IsNullOrWhiteSpace(statusStdout))
+    {
+        await Console.Error.WriteLineAsync(
+                $"Checked out '{branch}' has uncommitted changes. " +
+                "Commit or stash them before interactive publish.")
+            .ConfigureAwait(false);
+        return 1;
+    }
+
+    return 0;
 }
 
 static HttpClient CreateHttpClient() =>
@@ -400,7 +509,7 @@ static void PrintHelp()
 
         Operations (state-dependent; invalid ones fail):
           patch-prerelease, patch, minor-prerelease, major-prerelease,
-          prerelease, minor, major, release
+          prerelease, promote-minor, promote-major, release
 
         Interactive also filters by CHANGELOG Unreleased:
           non-empty → release hidden; empty → only release shown.

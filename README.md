@@ -75,9 +75,9 @@ Fixed operation names (not configurable — workflows, Action inputs, and docs s
 | `minor-prerelease` | From a **release**: start next minor as `-label01` |
 | `major-prerelease` | From a **release**: start next major as `-label01` |
 | `prerelease` | Increment the numbered prerelease (`N` → `N+1`) |
-| `minor` | From a **patch** prerelease line: jump to next **minor** prerelease `-label01` |
-| `major` | From a patch/minor prerelease line: jump to next **major** prerelease `-label01` |
-| `release` | Drop the prerelease label → stable `X.Y.Z` |
+| `promote-minor` | From a **patch** prerelease: promote to next **minor** prerelease `-label01` |
+| `promote-major` | From a patch/minor prerelease: promote to next **major** prerelease `-label01` |
+| `release` | Promote to stable release (drop the prerelease label → `X.Y.Z`) |
 
 Illegal transitions fail (CI) or are omitted from the interactive menu.
 
@@ -98,12 +98,12 @@ stateDiagram-v2
   Rel --> MajorPre: major-prerelease to (X+1).0.0-label01
 
   PatchPre --> PatchPre: prerelease increments N
-  PatchPre --> MinorPre: minor to X.(Y+1).0-label01
-  PatchPre --> MajorPre: major to (X+1).0.0-label01
+  PatchPre --> MinorPre: promote-minor to X.(Y+1).0-label01
+  PatchPre --> MajorPre: promote-major to (X+1).0.0-label01
   PatchPre --> Rel: release to X.Y.Z
 
   MinorPre --> MinorPre: prerelease increments N
-  MinorPre --> MajorPre: major to (X+1).0.0-label01
+  MinorPre --> MajorPre: promote-major to (X+1).0.0-label01
   MinorPre --> Rel: release to X.Y.0
 
   MajorPre --> MajorPre: prerelease increments N
@@ -230,7 +230,9 @@ From the repo root (with `.nugetflow.json`):
 nugetflow
 ```
 
-Shows current version and Unreleased state, lists **allowed** operations, then:
+Before prompting, refuses to continue if local `main` has commits not on `origin/main` (after `git fetch`), or if you are on `main` with a dirty working tree.
+
+Then shows current version and Unreleased state, lists **allowed** operations, and:
 
 1. `gh workflow run <workflowFile> -f operation=…`  
 2. Watches the run  

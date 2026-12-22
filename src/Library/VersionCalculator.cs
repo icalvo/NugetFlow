@@ -42,16 +42,16 @@ public static class VersionCalculator
 
             (VersionKind.PatchPrerelease, SemVerOperations.Prerelease, { } n) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch, n + 1),
-            (VersionKind.PatchPrerelease, SemVerOperations.Minor, _) =>
+            (VersionKind.PatchPrerelease, SemVerOperations.PromoteMinor, _) =>
                 new PackageVersion(current.Major, current.Minor + 1, 0, 1),
-            (VersionKind.PatchPrerelease, SemVerOperations.Major, _) =>
+            (VersionKind.PatchPrerelease, SemVerOperations.PromoteMajor, _) =>
                 new PackageVersion(current.Major + 1, 0, 0, 1),
             (VersionKind.PatchPrerelease, SemVerOperations.Release, _) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch, PrereleaseNumber: null),
 
             (VersionKind.MinorPrerelease, SemVerOperations.Prerelease, { } n) =>
                 new PackageVersion(current.Major, current.Minor, 0, n + 1),
-            (VersionKind.MinorPrerelease, SemVerOperations.Major, _) =>
+            (VersionKind.MinorPrerelease, SemVerOperations.PromoteMajor, _) =>
                 new PackageVersion(current.Major + 1, 0, 0, 1),
             (VersionKind.MinorPrerelease, SemVerOperations.Release, _) =>
                 new PackageVersion(current.Major, current.Minor, 0, PrereleaseNumber: null),

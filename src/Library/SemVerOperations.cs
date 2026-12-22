@@ -10,8 +10,8 @@ public static class SemVerOperations
     public const string MinorPrerelease = "minor-prerelease";
     public const string MajorPrerelease = "major-prerelease";
     public const string Prerelease = "prerelease";
-    public const string Minor = "minor";
-    public const string Major = "major";
+    public const string PromoteMinor = "promote-minor";
+    public const string PromoteMajor = "promote-major";
     public const string Release = "release";
 
     public static IReadOnlyList<string> All { get; } =
@@ -21,8 +21,25 @@ public static class SemVerOperations
         MinorPrerelease,
         MajorPrerelease,
         Prerelease,
-        Minor,
-        Major,
+        PromoteMinor,
+        PromoteMajor,
         Release,
     ];
+
+    /// <summary>
+    /// Human-readable label for interactive prompts: description plus <c>[operation]</c>.
+    /// </summary>
+    public static string GetDisplayLabel(string operation) =>
+        operation switch
+        {
+            PatchPrerelease => "Start next patch as prerelease [patch-prerelease]",
+            Patch => "Ship next patch release [patch]",
+            MinorPrerelease => "Start next minor as prerelease [minor-prerelease]",
+            MajorPrerelease => "Start next major as prerelease [major-prerelease]",
+            Prerelease => "Bump prerelease number [prerelease]",
+            PromoteMinor => "Promote to minor prerelease [promote-minor]",
+            PromoteMajor => "Promote to major prerelease [promote-major]",
+            Release => "Promote to stable release [release]",
+            _ => operation,
+        };
 }
