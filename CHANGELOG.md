@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Direct stable `minor` and `major` operations from a release (`X.Y.Z` → `X.(Y+1).0` / `(X+1).0.0`); interactive CLI shows them in red with a warning and confirmation.
+- `release` may include leftover Unreleased bullets (merged with consolidated `-beta*` notes); interactive CLI shows that path in red and requires confirmation.
+
 ### Changed
 
 - README documents running without install via `dotnet tool exec Ic.NugetFlow` (Installation + Using the CLI).
+- Stable changelog cuts with no matching `-beta*` sections (direct `patch` / `minor` / `major`) move Unreleased into the new version instead of requiring a prerelease train.
 
 ## [1.0.0-beta01] - 2026-12-22
 

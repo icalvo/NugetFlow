@@ -39,6 +39,10 @@ public static class VersionCalculator
                 new PackageVersion(current.Major, current.Minor + 1, 0, 1),
             (VersionKind.Release, SemVerOperations.MajorPrerelease, _) =>
                 new PackageVersion(current.Major + 1, 0, 0, 1),
+            (VersionKind.Release, SemVerOperations.Minor, _) =>
+                new PackageVersion(current.Major, current.Minor + 1, 0, PrereleaseNumber: null),
+            (VersionKind.Release, SemVerOperations.Major, _) =>
+                new PackageVersion(current.Major + 1, 0, 0, PrereleaseNumber: null),
 
             (VersionKind.PatchPrerelease, SemVerOperations.Prerelease, { } n) =>
                 new PackageVersion(current.Major, current.Minor, current.Patch, n + 1),

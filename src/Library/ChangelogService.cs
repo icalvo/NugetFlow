@@ -178,24 +178,28 @@ public static partial class ChangelogService
 
         if (betaSections.Count == 0)
         {
-            throw new InvalidOperationException(
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"No '{releaseVersion}-{options.PrereleaseLabel}N' sections found to consolidate into {releaseVersion}."));
-        }
+            // Direct stable bump (patch / minor / major) with no prerelease train to merge.
+            if (!HasBullets(parsed.UnreleasedBody))
+            {
+                throw new InvalidOperationException(
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"No '{releaseVersion}-{options.PrereleaseLabel}N' sections to consolidate and Unreleased has no bullets."));
+            }
 
-        if (HasBullets(parsed.UnreleasedBody))
-        {
-            throw new InvalidOperationException(
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"Unreleased must be empty for a stable release of {releaseVersion}. Publish a new prerelease that cuts Unreleased, then release that prerelease."));
+            return (TrimBlankLines(parsed.UnreleasedBody), remaining);
         }
 
         var bodies = new List<string[]>();
         foreach (var beta in betaSections)
         {
             bodies.Add(TrimBlankLines(beta.Body));
+        }
+
+        // Optional Unreleased notes never shipped in a beta (direct release from a prerelease).
+        if (HasBullets(parsed.UnreleasedBody))
+        {
+            bodies.Add(TrimBlankLines(parsed.UnreleasedBody));
         }
 
         var consolidated = MergeCategoryBodies(options, bodies);

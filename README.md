@@ -21,13 +21,13 @@ Most NuGet “release” setups either infer versions from git history (MinVer, 
 
 | vs… | NugetFlow difference |
 | --- | --- |
-| **MinVer / Nerdbank.GitVersioning / GitVersion** | Those **compute a version** at build time. They do not cut Keep a Changelog, gate `release` on Unreleased, pack/push with OIDC, or give you an interactive “pick the next op” CLI. Use them for continuous versioning; use NugetFlow for **deliberate publishes**. |
+| **MinVer / Nerdbank.GitVersioning / GitVersion** | Those **compute a version** at build time. They do not cut Keep a Changelog, warn on risky `release`/`minor`/`major` paths, pack/push with OIDC, or give you an interactive “pick the next op” CLI. Use them for continuous versioning; use NugetFlow for **deliberate publishes**. |
 | **Conventional commits + git-cliff / semantic-release** | Automatic SemVer from commit messages. Great for fully automated mainline releases; weak when you want **human intent** (ship a beta now, hold the stable, skip a bump). NugetFlow never parses commits for version math. |
 | **Hand-rolled Actions + API keys** | NugetFlow’s action uses **NuGet Trusted Publishing** (`NuGet/login` + OIDC). No long-lived nuget.org API key in secrets. |
 | **Reusable “pack and push” templates** | Templates rarely encode a **strict SemVer state machine** or **beta consolidation** into the stable changelog section. |
 | **`dblock/nuget-package-release` and similar** | Closest peers for “release as code.” NugetFlow’s edge is the **operation vocabulary + Unreleased gate + interactive tool** that triggers and watches the same workflow you use in CI. |
 
-**In short:** you pick `patch-prerelease` / `prerelease` / `release` (etc.); the tool and action refuse illegal transitions; changelog empty/non-empty Unreleased decides whether `release` is even offered interactively.
+**In short:** you pick `patch-prerelease` / `prerelease` / `release` (etc.); the tool and action refuse illegal transitions; empty Unreleased offers only `release`, while non-empty Unreleased offers all version-valid ops (with red confirmation when `release` folds leftover notes).
 
 ---
 
@@ -58,11 +58,14 @@ Prerelease strings look like `1.2.3-beta01` (`prereleaseLabel` + zero-padded num
 Keep a Changelog with `## [Unreleased]`:
 
 - **Prerelease / non-`release` ops:** Unreleased must have bullets; they are moved into `## [version] - date`.
-- **`release` (stable):** Unreleased must be **empty**. All `X.Y.Z-{label}*` sections for that core version are **merged by category** into `## [X.Y.Z]`, and those beta footer links are dropped.
+- **`release` (stable):** All `X.Y.Z-{label}*` sections for that core version are **merged by category** into `## [X.Y.Z]`, and those beta footer links are dropped. Any leftover Unreleased bullets are merged in as well (interactive marks that path red and confirms).
 
-Interactive mode hides `release` when Unreleased has bullets, and hides everything except `release` when Unreleased is empty.
+Interactive mode: when Unreleased is **empty**, only `release` is offered. When Unreleased **has bullets**, all version-valid operations are offered, including `release`.
 
-**Path to a stable release** (e.g. `0.1.0-beta01` → `0.1.0`): if Unreleased still has bullets, choose `prerelease` (or another non-release op) so those notes are cut into a new `-betaNN` section and Unreleased becomes empty; run interactive publish again and choose `release`.
+**Path to a stable release** (e.g. `0.1.0-beta01` → `0.1.0`):
+
+- Preferred: cut Unreleased into a final `prerelease`, then `release` with empty Unreleased (consolidates all `-beta*` sections).
+- Direct: choose `release` while Unreleased still has bullets — those notes are merged into the stable section even though they never shipped in a beta package. Interactive marks this in **red** and asks for confirmation.
 
 ---
 
@@ -79,7 +82,14 @@ Fixed operation names (not configurable — workflows, Action inputs, and docs s
 | `prerelease` | Increment the numbered prerelease (`N` → `N+1`) |
 | `promote-minor` | From a **patch** prerelease: promote to next **minor** prerelease `-label01` |
 | `promote-major` | From a patch/minor prerelease: promote to next **major** prerelease `-label01` |
+| `minor` | From a **release**: ship next minor stable immediately (`X.Y.Z` → `X.(Y+1).0`) |
+| `major` | From a **release**: ship next major stable immediately (`X.Y.Z` → `(X+1).0.0`) |
 | `release` | Promote to stable release (drop the prerelease label → `X.Y.Z`) |
+
+In the interactive tool, these appear in **red** and require confirmation:
+
+- **`minor` / `major`** — skip a prerelease train (no end-to-end soak before the stable).
+- **`release` with Unreleased bullets** — folds notes into the stable changelog that never shipped in a beta package.
 
 Illegal transitions fail (CI) or are omitted from the interactive menu.
 
@@ -96,6 +106,8 @@ stateDiagram-v2
 
   Rel --> PatchPre: patch-prerelease to X.Y.(Z+1)-label01
   Rel --> Rel: patch to X.Y.(Z+1)
+  Rel --> Rel: minor to X.(Y+1).0
+  Rel --> Rel: major to (X+1).0.0
   Rel --> MinorPre: minor-prerelease to X.(Y+1).0-label01
   Rel --> MajorPre: major-prerelease to (X+1).0.0-label01
 

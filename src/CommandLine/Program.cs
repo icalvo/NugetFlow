@@ -185,20 +185,12 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     }
 
     var releaseOp = SemVerOperations.Release;
-    var releaseValidForVersion = VersionCalculator.TryApplyOperation(
-        options, current, releaseOp, out var releaseNext, out _);
-
     var choices = new List<OperationChoice>();
     foreach (var operation in SemVerOperations.All)
     {
-        if (unreleasedHasBullets)
-        {
-            if (operation.Equals(releaseOp, StringComparison.Ordinal))
-            {
-                continue;
-            }
-        }
-        else if (!operation.Equals(releaseOp, StringComparison.Ordinal))
+        // Empty Unreleased → only stable release (consolidate betas). Otherwise all valid ops,
+        // including release with Unreleased material (risky; confirmed below).
+        if (!unreleasedHasBullets && !operation.Equals(releaseOp, StringComparison.Ordinal))
         {
             continue;
         }
@@ -207,15 +199,6 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
         {
             choices.Add(new OperationChoice(operation, next));
         }
-    }
-
-    if (unreleasedHasBullets && releaseValidForVersion)
-    {
-        AnsiConsole.MarkupLine(
-            $"[yellow]Stable [bold]{releaseOp}[/] → {Markup.Escape(options.FormatVersion(releaseNext))} " +
-            "is hidden while Unreleased has bullets.[/]");
-        AnsiConsole.MarkupLine(
-            "Publish a prerelease first (cuts Unreleased), then run again with an empty Unreleased section to release.");
     }
 
     if (choices.Count == 0)
@@ -241,9 +224,34 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     var selected = AnsiConsole.Prompt(
         new SelectionPrompt<OperationChoice>()
             .Title("Select publish operation:")
-            .UseConverter(c => Markup.Escape(
-                $"{SemVerOperations.GetDisplayLabel(c.Operation)} → {options.FormatVersion(c.NextVersion)}"))
+            .UseConverter(c => FormatOperationChoice(options, c, unreleasedHasBullets))
             .AddChoices(choices));
+
+    if (SemVerOperations.IsDirectStableBump(selected.Operation))
+    {
+        var kind = selected.Operation.Equals(SemVerOperations.Major, StringComparison.Ordinal)
+            ? "breaking changes"
+            : "new features";
+        AnsiConsole.MarkupLine(
+            $"[red]Warning:[/] Direct [bold]{Markup.Escape(selected.Operation)}[/] ships {kind} " +
+            "without a prerelease train for end-to-end testing.");
+        if (!AnsiConsole.Confirm("Proceed with this direct release?", defaultValue: false))
+        {
+            Console.WriteLine("Cancelled.");
+            return 1;
+        }
+    }
+    else if (SemVerOperations.IsReleaseWithUnreleasedMaterial(selected.Operation, unreleasedHasBullets))
+    {
+        AnsiConsole.MarkupLine(
+            "[red]Warning:[/] Stable [bold]release[/] will fold Unreleased notes into the stable changelog " +
+            "even though they were never shipped in a prerelease package.");
+        if (!AnsiConsole.Confirm("Proceed with release including Unreleased material?", defaultValue: false))
+        {
+            Console.WriteLine("Cancelled.");
+            return 1;
+        }
+    }
 
     var version = options.FormatVersion(selected.NextVersion);
     AnsiConsole.MarkupLine(
@@ -322,6 +330,22 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
 
     Console.WriteLine($"Package is available: https://www.nuget.org/packages/{options.PackageId}/{version}");
     return 0;
+}
+
+static string FormatOperationChoice(
+    NugetFlowOptions options,
+    OperationChoice choice,
+    bool unreleasedHasBullets)
+{
+    var text =
+        $"{SemVerOperations.GetDisplayLabel(choice.Operation)} → {options.FormatVersion(choice.NextVersion)}";
+    if (SemVerOperations.IsDirectStableBump(choice.Operation) ||
+        SemVerOperations.IsReleaseWithUnreleasedMaterial(choice.Operation, unreleasedHasBullets))
+    {
+        return $"[red]{Markup.Escape(text)}[/]";
+    }
+
+    return Markup.Escape(text);
 }
 
 static async Task<PackageVersion> ResolveCurrentAsync(NugetFlowOptions options)
@@ -588,10 +612,11 @@ static void PrintHelp()
 
         Operations (state-dependent; invalid ones fail):
           patch-prerelease, patch, minor-prerelease, major-prerelease,
-          prerelease, promote-minor, promote-major, release
+          prerelease, promote-minor, promote-major, minor, major, release
 
         Interactive also filters by CHANGELOG Unreleased:
-          non-empty → release hidden; empty → only release shown.
+          empty → only release shown; non-empty → all version-valid ops
+          (release with leftover Unreleased is red + confirm).
 
         Current version is SemVer max(NuGet latest, highest tagged version), or 0.0.0 if none.
         """);
