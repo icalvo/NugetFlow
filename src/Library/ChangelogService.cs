@@ -56,6 +56,33 @@ public static partial class ChangelogService
         return false;
     }
 
+    /// <summary>
+    /// Returns the Unreleased heading and body as a single string (LF newlines), for display.
+    /// </summary>
+    public static string GetUnreleasedSectionText(NugetFlowOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        if (!File.Exists(options.ChangelogPath))
+        {
+            throw new InvalidOperationException(
+                string.Create(CultureInfo.InvariantCulture, $"File not found: {options.ChangelogPath}"));
+        }
+
+        var text = File.ReadAllText(options.ChangelogPath);
+        var lines = SplitLines(text);
+        var parsed = ParseChangelog(options, lines);
+        var result = new StringBuilder();
+        result.Append(options.UnreleasedSectionHeading);
+        if (parsed.UnreleasedBody.Length > 0)
+        {
+            result.Append('\n').Append('\n');
+            result.Append(string.Join("\n", parsed.UnreleasedBody));
+        }
+
+        return result.ToString();
+    }
+
     public static void Cut(NugetFlowOptions options, string version, string? outputPath = null)
     {
         ArgumentNullException.ThrowIfNull(options);

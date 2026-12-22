@@ -250,6 +250,18 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     }
     else if (SemVerOperations.IsReleaseWithUnreleasedMaterial(selected.Operation, unreleasedHasBullets))
     {
+        try
+        {
+            Console.WriteLine();
+            Console.WriteLine(ChangelogService.GetUnreleasedSectionText(options));
+            Console.WriteLine();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException)
+        {
+            await Console.Error.WriteLineAsync(ex.Message).ConfigureAwait(false);
+            return 1;
+        }
+
         AnsiConsole.MarkupLine(
             "[red]Warning:[/] Stable [bold]release[/] will fold Unreleased notes into the stable changelog " +
             "even though they were never shipped in a prerelease package.");
