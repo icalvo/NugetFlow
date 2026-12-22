@@ -13,7 +13,7 @@ public sealed class SemVerOperationNames
 
     public required string MajorPrerelease { get; init; }
 
-    /// <summary>Increment the numbered prerelease (historically named "beta").</summary>
+    /// <summary>Increment the numbered prerelease (default operation name: "prerelease").</summary>
     public required string IncrementPrerelease { get; init; }
 
     public required string Minor { get; init; }
@@ -41,7 +41,7 @@ public sealed class SemVerOperationNames
             Patch = "patch",
             MinorPrerelease = "minor-prerelease",
             MajorPrerelease = "major-prerelease",
-            IncrementPrerelease = "beta",
+            IncrementPrerelease = "prerelease",
             Minor = "minor",
             Major = "major",
             Release = "release",

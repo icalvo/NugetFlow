@@ -20,7 +20,7 @@ on:
           - patch
           - minor-prerelease
           - major-prerelease
-          - beta
+          - prerelease
           - minor
           - major
           - release

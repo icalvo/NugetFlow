@@ -27,7 +27,7 @@ Most NuGet “release” setups either infer versions from git history (MinVer, 
 | **Reusable “pack and push” templates** | Templates rarely encode a **strict SemVer state machine** or **beta consolidation** into the stable changelog section. |
 | **`dblock/nuget-package-release` and similar** | Closest peers for “release as code.” NugetFlow’s edge is the **operation vocabulary + Unreleased gate + interactive tool** that triggers and watches the same workflow you use in CI. |
 
-**In short:** you pick `patch-prerelease` / `beta` / `release` (etc.); the tool and action refuse illegal transitions; changelog empty/non-empty Unreleased decides whether `release` is even offered interactively.
+**In short:** you pick `patch-prerelease` / `prerelease` / `release` (etc.); the tool and action refuse illegal transitions; changelog empty/non-empty Unreleased decides whether `release` is even offered interactively.
 
 ---
 
@@ -74,7 +74,7 @@ Default operation names (overridable in config under `operations`):
 | `patch` | From a **release**: ship next patch stable immediately |
 | `minor-prerelease` | From a **release**: start next minor as `-label01` |
 | `major-prerelease` | From a **release**: start next major as `-label01` |
-| `beta` | Increment prerelease number (`IncrementPrerelease`; name defaults to `beta`) |
+| `prerelease` | Increment prerelease number (`IncrementPrerelease`; name defaults to `prerelease`) |
 | `minor` | From a **patch** prerelease line: jump to next **minor** prerelease `-label01` |
 | `major` | From a patch/minor prerelease line: jump to next **major** prerelease `-label01` |
 | `release` | Drop the prerelease label → stable `X.Y.Z` |
@@ -97,16 +97,16 @@ stateDiagram-v2
   Rel --> MinorPre: minor-prerelease\n→ X.(Y+1).0-label01
   Rel --> MajorPre: major-prerelease\n→ (X+1).0.0-label01
 
-  PatchPre --> PatchPre: beta\n→ N+1
+  PatchPre --> PatchPre: prerelease\n→ N+1
   PatchPre --> MinorPre: minor\n→ X.(Y+1).0-label01
   PatchPre --> MajorPre: major\n→ (X+1).0.0-label01
   PatchPre --> Rel: release\n→ X.Y.Z
 
-  MinorPre --> MinorPre: beta\n→ N+1
+  MinorPre --> MinorPre: prerelease\n→ N+1
   MinorPre --> MajorPre: major\n→ (X+1).0.0-label01
   MinorPre --> Rel: release\n→ X.Y.0
 
-  MajorPre --> MajorPre: beta\n→ N+1
+  MajorPre --> MajorPre: prerelease\n→ N+1
   MajorPre --> Rel: release\n→ X.0.0
 ```
 
@@ -115,8 +115,8 @@ stateDiagram-v2
 Starting from `1.0.0`:
 
 1. `patch-prerelease` → `1.0.1-beta01` (cut Unreleased into that section)  
-2. `beta` → `1.0.1-beta02`  
-3. Clear Unreleased (or leave it empty after the last beta cut)  
+2. `prerelease` → `1.0.1-beta02`  
+3. Clear Unreleased (or leave it empty after the last prerelease cut)  
 4. `release` → `1.0.1` (consolidate `1.0.1-beta*` notes into the stable section)
 
 ---
@@ -269,8 +269,8 @@ Inputs of note: `operation` (required), `nuget-user` (required), `config` (defau
 ## Suggested maintainer workflow
 
 1. Land consumer-facing changes; keep bullets under `## [Unreleased]`.  
-2. Locally: `nugetflow` → choose e.g. `patch-prerelease` or `beta`, or dispatch **Publish to NuGet** in Actions with the same operation.  
-3. When ready for stable: ensure Unreleased is empty (last beta already cut it), then `release`.  
+2. Locally: `nugetflow` → choose e.g. `patch-prerelease` or `prerelease`, or dispatch **Publish to NuGet** in Actions with the same operation.  
+3. When ready for stable: ensure Unreleased is empty (last prerelease already cut it), then `release`.  
 4. Consumers: bump package reference / reinstall tool; Actions users pin the new `v*` action tag when they want action fixes.
 
 ---

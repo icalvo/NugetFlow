@@ -1,9 +1,0 @@
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.exe
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.dll
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.deps.json
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.runtimeconfig.json
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.pdb
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Spectre.Console.dll
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Spectre.Console.Ansi.dll
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Ic.NugetFlow.Library.dll
-C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Ic.NugetFlow.Library.pdb

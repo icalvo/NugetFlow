@@ -14,3 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.nugetflow.json` configuration (with CLI `--flag` overrides) for package id, paths, prerelease label, changelog links, and related options.
 - Example consumer workflow and sample config under `examples/`.
 - README covering installation (tool + Action), SemVer operation state machine, changelog rules, configuration, and competitive positioning.
+
+### Changed
+
+- Renamed the SemVer operation that increments a numbered prerelease from `beta` to `prerelease` (version label in strings such as `1.0.0-beta01` is unchanged and still comes from `prereleaseLabel`).

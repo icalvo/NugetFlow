@@ -400,7 +400,7 @@ static void PrintHelp()
 
         Operations (state-dependent; invalid ones fail):
           patch-prerelease, patch, minor-prerelease, major-prerelease,
-          beta, minor, major, release
+          prerelease, minor, major, release
 
         Interactive also filters by CHANGELOG Unreleased:
           non-empty → release hidden; empty → only release shown.
