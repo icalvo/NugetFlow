@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.1-beta01] - 2026-12-22
+
 ### Added
 
 - `Ic.NugetFlow` .NET global tool (`nugetflow`) for interactive SemVer publish and CI verbs (`next-version`, `cut-changelog`, `set-csproj-version`).
