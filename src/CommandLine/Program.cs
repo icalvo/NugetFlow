@@ -185,6 +185,9 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
     }
 
     var releaseOp = SemVerOperations.Release;
+    var releaseValidForVersion = VersionCalculator.TryApplyOperation(
+        options, current, releaseOp, out var releaseNext, out _);
+
     var choices = new List<OperationChoice>();
     foreach (var operation in SemVerOperations.All)
     {
@@ -204,6 +207,15 @@ static async Task<int> RunInteractiveAsync(NugetFlowOptions options)
         {
             choices.Add(new OperationChoice(operation, next));
         }
+    }
+
+    if (unreleasedHasBullets && releaseValidForVersion)
+    {
+        AnsiConsole.MarkupLine(
+            $"[yellow]Stable [bold]{releaseOp}[/] → {Markup.Escape(options.FormatVersion(releaseNext))} " +
+            "is hidden while Unreleased has bullets.[/]");
+        AnsiConsole.MarkupLine(
+            "Publish a prerelease first (cuts Unreleased), then run again with an empty Unreleased section to release.");
     }
 
     if (choices.Count == 0)

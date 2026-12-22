@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Interactive `nugetflow` refuses to publish when local `main` is ahead of `origin/main`, or when `main` is checked out with uncommitted changes.
+- Interactive prompt explains when `release` is valid for the current version but hidden because Unreleased still has bullets.
 
 ### Changed
 

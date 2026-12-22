@@ -62,6 +62,8 @@ Keep a Changelog with `## [Unreleased]`:
 
 Interactive mode hides `release` when Unreleased has bullets, and hides everything except `release` when Unreleased is empty.
 
+**Path to a stable release** (e.g. `0.1.0-beta01` → `0.1.0`): if Unreleased still has bullets, choose `prerelease` (or another non-release op) so those notes are cut into a new `-betaNN` section and Unreleased becomes empty; run interactive publish again and choose `release`.
+
 ---
 
 ## SemVer operations (state machine)
