@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-beta02] - 2026-12-22
+
 ### Added
 
 - Direct stable `minor` and `major` operations from a release (`X.Y.Z` → `X.(Y+1).0` / `(X+1).0.0`); interactive CLI shows them in red with a warning and confirmation.
