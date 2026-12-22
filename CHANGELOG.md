@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README documents running without install via `dotnet tool exec Ic.NugetFlow` (Installation + Using the CLI).
+
 ## [1.0.0-beta01] - 2026-12-22
 
 ### Added

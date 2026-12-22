@@ -131,7 +131,26 @@ Starting from `1.0.0`:
 - For interactive publish: [GitHub CLI](https://cli.github.com/) (`gh`) authenticated to the repo
 - For CI publish: nuget.org [Trusted Publishing](https://aka.ms/nuget/trusted-publishing) policy for the repo + workflow file; repo secret `NUGET_USER` = nuget.org **profile name** (not email)
 
+### Run without installing (`dotnet tool exec`)
+
+You do **not** need a global or local tool install. With the .NET SDK, download-and-run from nuget.org in one shot:
+
+```bash
+dotnet tool exec Ic.NugetFlow
+dotnet tool exec Ic.NugetFlow -- next-version patch-prerelease
+```
+
+Pin a version with `@` (optional):
+
+```bash
+dotnet tool exec Ic.NugetFlow@0.1.0
+```
+
+The package is cached under the NuGet cache; nothing is added to your PATH. Prefer `--yes` / `-y` in non-interactive environments if the SDK prompts to download. Shorthand (when available): `dnx Ic.NugetFlow`.
+
 ### Install the .NET tool
+
+For a persistent `nugetflow` command on your PATH:
 
 ```bash
 dotnet tool install -g Ic.NugetFlow
@@ -150,7 +169,7 @@ dotnet pack src/CommandLine/CommandLine.csproj -c Release -o ./nupkgs
 dotnet tool install -g Ic.NugetFlow --add-source ./nupkgs --version 0.0.0
 ```
 
-Without installing the tool:
+From this repo without packing or installing:
 
 ```bash
 dotnet run --project src/CommandLine -- [args]
@@ -216,6 +235,8 @@ nugetflow --package-id Contoso.Lib --csproj-path src/Lib/Lib.csproj next-version
 
 ## Using the CLI
 
+Invocations are equivalent whether you use an installed tool or one-shot execution. Tool arguments after `dotnet tool exec Ic.NugetFlow` are the same as after `nugetflow`.
+
 ```text
 nugetflow [--config path] [options…]                 # interactive
 nugetflow […] next-version <operation>
@@ -224,12 +245,25 @@ nugetflow […] set-csproj-version <version>
 nugetflow -h|--help
 ```
 
+### `dotnet tool exec` (no install)
+
+```bash
+dotnet tool exec Ic.NugetFlow
+dotnet tool exec Ic.NugetFlow -- --help
+dotnet tool exec Ic.NugetFlow -- next-version patch-prerelease
+dotnet tool exec Ic.NugetFlow@0.1.0 -- cut-changelog 0.1.0-beta01
+```
+
+Use `--` before tool flags/verbs when you want arguments passed clearly to NugetFlow rather than to `dotnet tool exec`.
+
 ### Interactive
 
 From the repo root (with `.nugetflow.json`):
 
 ```bash
 nugetflow
+# or:
+dotnet tool exec Ic.NugetFlow
 ```
 
 Before prompting, refuses to continue if local `main` has commits not on `origin/main` (after `git fetch`), or if you are on `main` with a dirty working tree.
