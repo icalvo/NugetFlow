@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+  <metadata>
+    <id>Ic.NugetFlow</id>
+    <version>0.0.0</version>
+    <authors>icalvo</authors>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/icalvo/NugetFlow</projectUrl>
+    <description>CLI and library helpers for SemVer NuGet publishing with Keep a Changelog.</description>
+    <tags>nuget semver changelog publish tool</tags>
+    <packageTypes>
+      <packageType name="DotnetTool" />
+    </packageTypes>
+    <repository type="git" url="https://github.com/icalvo/NugetFlow" commit="cece210543eb2c019b71df428e5f8193713084f6" />
+  </metadata>
+  <files>
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\obj\Release\net11.0\DotnetToolSettings.xml" target="tools\net11.0\any\DotnetToolSettings.xml" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.deps.json" target="tools\net11.0\any\CommandLine.deps.json" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.dll" target="tools\net11.0\any\CommandLine.dll" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.pdb" target="tools\net11.0\any\CommandLine.pdb" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\CommandLine.runtimeconfig.json" target="tools\net11.0\any\CommandLine.runtimeconfig.json" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Ic.NugetFlow.Library.dll" target="tools\net11.0\any\Ic.NugetFlow.Library.dll" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Ic.NugetFlow.Library.pdb" target="tools\net11.0\any\Ic.NugetFlow.Library.pdb" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Spectre.Console.Ansi.dll" target="tools\net11.0\any\Spectre.Console.Ansi.dll" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\src\CommandLine\bin\Release\net11.0\publish\Spectre.Console.dll" target="tools\net11.0\any\Spectre.Console.dll" />
+    <file src="C:\Users\Administrator\Repos\NugetFlow\README.md" target="\README.md" />
+  </files>
+</package>

@@ -1,0 +1,45 @@
+# Example consumer workflow: copy to .github/workflows/publish.yml in your repo.
+#
+# Prerequisites:
+# 1. Add .nugetflow.json at the repo root (see examples/.nugetflow.json).
+# 2. On nuget.org → Trusted Publishing: allow this repo + workflow file `publish.yml`.
+# 3. Repository secret NUGET_USER = your nuget.org profile name (not email).
+# 4. Pin the action to a released tag of icalvo/NugetFlow (not @main).
+
+name: Publish to NuGet
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'SemVer publish operation (must be valid for the current latest)'
+        required: true
+        type: choice
+        options:
+          - patch-prerelease
+          - patch
+          - minor-prerelease
+          - major-prerelease
+          - beta
+          - minor
+          - major
+          - release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Publish with NugetFlow
+        uses: icalvo/NugetFlow@v0.0.1
+        with:
+          operation: ${{ inputs.operation }}
+          nuget-user: ${{ secrets.NUGET_USER }}
+          # config: .nugetflow.json

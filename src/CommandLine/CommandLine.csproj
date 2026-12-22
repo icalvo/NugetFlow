@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Ic.NugetFlow.CommandLine</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>nugetflow</ToolCommandName>
+    <PackageId>Ic.NugetFlow</PackageId>
+    <Version>0.0.0</Version>
+    <Authors>icalvo</Authors>
+    <Description>CLI and library helpers for SemVer NuGet publishing with Keep a Changelog.</Description>
+    <PackageTags>nuget;semver;changelog;publish;tool</PackageTags>
+    <RepositoryUrl>https://github.com/icalvo/NugetFlow</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/icalvo/NugetFlow</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+    <ProjectReference Include="..\Library\Library.csproj" />
+  </ItemGroup>
+
+</Project>

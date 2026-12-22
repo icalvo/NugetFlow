@@ -1,0 +1,22 @@
+{
+  "packageId": "Ic.NugetFlow",
+  "changelogPath": "CHANGELOG.md",
+  "csprojPath": "src/CommandLine/CommandLine.csproj",
+  "prereleaseLabel": "beta",
+  "prereleaseNumberMinDigits": 2,
+  "nuGetFlatContainerBase": "https://api.nuget.org/v3-flatcontainer",
+  "workflowFile": "publish.yml",
+  "changelogCompareLinkPrefix": "https://github.com/icalvo/NugetFlow/compare/",
+  "changelogTagLinkPrefix": "https://github.com/icalvo/NugetFlow/releases/tag/",
+  "unreleasedSectionHeading": "## [Unreleased]",
+  "unreleasedLabel": "Unreleased",
+  "changelogCategories": [
+    "Added",
+    "Changed",
+    "Deprecated",
+    "Removed",
+    "Fixed",
+    "Security"
+  ],
+  "gitTagPrefix": "v"
+}

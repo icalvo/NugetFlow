@@ -1,0 +1,22 @@
+{
+  "packageId": "Your.Package.Id",
+  "changelogPath": "CHANGELOG.md",
+  "csprojPath": "src/YourPackage/YourPackage.csproj",
+  "prereleaseLabel": "beta",
+  "prereleaseNumberMinDigits": 2,
+  "nuGetFlatContainerBase": "https://api.nuget.org/v3-flatcontainer",
+  "workflowFile": "publish.yml",
+  "changelogCompareLinkPrefix": "https://github.com/OWNER/REPO/compare/",
+  "changelogTagLinkPrefix": "https://github.com/OWNER/REPO/releases/tag/",
+  "unreleasedSectionHeading": "## [Unreleased]",
+  "unreleasedLabel": "Unreleased",
+  "changelogCategories": [
+    "Added",
+    "Changed",
+    "Deprecated",
+    "Removed",
+    "Fixed",
+    "Security"
+  ],
+  "gitTagPrefix": "v"
+}

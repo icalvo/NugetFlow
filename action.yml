@@ -1,0 +1,134 @@
+name: NugetFlow Publish
+description: SemVer NuGet publish with Keep a Changelog — resolve version, cut notes, pack, push (OIDC), commit and tag.
+author: icalvo
+
+branding:
+  icon: package
+  color: blue
+
+inputs:
+  operation:
+    description: SemVer publish operation (must be valid for the current latest)
+    required: true
+  config:
+    description: Path to .nugetflow.json (relative to the workspace)
+    required: false
+    default: .nugetflow.json
+  nuget-user:
+    description: nuget.org username (profile name) for Trusted Publishing / NuGet/login
+    required: true
+  dotnet-version:
+    description: .NET SDK version for actions/setup-dotnet
+    required: false
+    default: '11.0.x'
+  artifacts-dir:
+    description: Directory for packed .nupkg files
+    required: false
+    default: artifacts
+  commit-message-prefix:
+    description: Prefix for the release commit message (version is appended)
+    required: false
+    default: 'Release '
+
+outputs:
+  version:
+    description: The version that was published
+    value: ${{ steps.version.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+
+    - name: Read config paths
+      id: cfg
+      shell: bash
+      run: |
+        set -euo pipefail
+        CONFIG="${{ inputs.config }}"
+        if [[ ! -f "$CONFIG" ]]; then
+          echo "Config file not found: $CONFIG" >&2
+          exit 1
+        fi
+        CSPROJ="$(jq -r '.csprojPath // empty' "$CONFIG")"
+        CHANGELOG="$(jq -r '.changelogPath // "CHANGELOG.md"' "$CONFIG")"
+        TAG_PREFIX="$(jq -r '.gitTagPrefix // "v"' "$CONFIG")"
+        PACKAGE_ID="$(jq -r '.packageId // empty' "$CONFIG")"
+        if [[ -z "$CSPROJ" || -z "$PACKAGE_ID" ]]; then
+          echo "config must set packageId and csprojPath" >&2
+          exit 1
+        fi
+        echo "csproj=$CSPROJ" >> "$GITHUB_OUTPUT"
+        echo "changelog=$CHANGELOG" >> "$GITHUB_OUTPUT"
+        echo "tag_prefix=$TAG_PREFIX" >> "$GITHUB_OUTPUT"
+        echo "package_id=$PACKAGE_ID" >> "$GITHUB_OUTPUT"
+
+    - name: Resolve version
+      id: version
+      shell: bash
+      run: |
+        set -euo pipefail
+        CLI="${{ github.action_path }}/src/CommandLine/CommandLine.csproj"
+        VERSION="$(dotnet run --project "$CLI" -- --config "${{ inputs.config }}" next-version "${{ inputs.operation }}")"
+        if [[ -z "$VERSION" ]]; then
+          echo "next-version produced an empty version" >&2
+          exit 1
+        fi
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "Publishing ${{ steps.cfg.outputs.package_id }} $VERSION (operation=${{ inputs.operation }})"
+
+    - name: Cut CHANGELOG
+      shell: bash
+      run: |
+        set -euo pipefail
+        CLI="${{ github.action_path }}/src/CommandLine/CommandLine.csproj"
+        dotnet run --project "$CLI" -- --config "${{ inputs.config }}" cut-changelog "${{ steps.version.outputs.version }}"
+
+    - name: Set csproj Version
+      shell: bash
+      run: |
+        set -euo pipefail
+        CLI="${{ github.action_path }}/src/CommandLine/CommandLine.csproj"
+        dotnet run --project "$CLI" -- --config "${{ inputs.config }}" set-csproj-version "${{ steps.version.outputs.version }}"
+
+    - name: Pack
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "${{ inputs.artifacts-dir }}"
+        dotnet pack "${{ steps.cfg.outputs.csproj }}" \
+          -c Release \
+          -p:Version="${{ steps.version.outputs.version }}" \
+          -o "${{ inputs.artifacts-dir }}"
+
+    - name: NuGet login (OIDC → temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ inputs.nuget-user }}
+
+    - name: Publish NuGet
+      shell: bash
+      run: |
+        set -euo pipefail
+        dotnet nuget push "${{ inputs.artifacts-dir }}/*.nupkg" \
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+          --source https://api.nuget.org/v3/index.json \
+          --skip-duplicate
+
+    - name: Commit CHANGELOG, csproj, and tag
+      shell: bash
+      run: |
+        set -euo pipefail
+        VERSION="${{ steps.version.outputs.version }}"
+        TAG_PREFIX="${{ steps.cfg.outputs.tag_prefix }}"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add "${{ steps.cfg.outputs.changelog }}" "${{ steps.cfg.outputs.csproj }}"
+        git commit -m "${{ inputs.commit-message-prefix }}${VERSION}"
+        git tag "${TAG_PREFIX}${VERSION}"
+        git push
+        git push origin "${TAG_PREFIX}${VERSION}"

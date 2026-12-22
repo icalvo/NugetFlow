@@ -1,0 +1,12 @@
+C:\Users\Administrator\Repos\NugetFlow\src\Library\bin\Release\net11.0\Ic.NugetFlow.Library.deps.json
+C:\Users\Administrator\Repos\NugetFlow\src\Library\bin\Release\net11.0\Ic.NugetFlow.Library.dll
+C:\Users\Administrator\Repos\NugetFlow\src\Library\bin\Release\net11.0\Ic.NugetFlow.Library.pdb
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Library.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Library.AssemblyInfoInputs.cache
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Library.AssemblyInfo.cs
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Library.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Ic.NugetFlow.Library.dll
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\refint\Ic.NugetFlow.Library.dll
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Ic.NugetFlow.Library.pdb
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\ref\Ic.NugetFlow.Library.dll
+C:\Users\Administrator\Repos\NugetFlow\src\Library\obj\Release\net11.0\Library.csproj.Up2Date

@@ -6,3 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- `Ic.NugetFlow` .NET global tool (`nugetflow`) for interactive SemVer publish and CI verbs (`next-version`, `cut-changelog`, `set-csproj-version`).
+- GitHub composite action (`action.yml`) that publishes from a repo using Trusted Publishing: resolve version, cut changelog, set csproj version, pack, push, commit, and tag.
+- `.nugetflow.json` configuration (with CLI `--flag` overrides) for package id, paths, prerelease label, changelog links, and related options.
+- Example consumer workflow and sample config under `examples/`.
+- README covering installation (tool + Action), SemVer operation state machine, changelog rules, configuration, and competitive positioning.
