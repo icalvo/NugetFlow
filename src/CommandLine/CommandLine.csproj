@@ -9,7 +9,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>nugetflow</ToolCommandName>
     <PackageId>Ic.NugetFlow</PackageId>
-    <Version>1.0.0-beta02</Version>
+    <Version>1.0.0</Version>
     <Authors>icalvo</Authors>
     <Description>CLI and library helpers for SemVer NuGet publishing with Keep a Changelog.</Description>
     <PackageTags>nuget;semver;changelog;publish;tool</PackageTags>
